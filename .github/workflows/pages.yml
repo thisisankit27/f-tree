@@ -31,8 +31,9 @@ jobs:
   # GitHub disables a scheduled workflow after 60 days without a commit to the repository, and
   # then the release snapshot stops refreshing with nobody noticing. Re-enabling the workflow
   # through the API resets that clock, so each scheduled run keeps the schedule itself alive.
+  # A manual run does the same, so the job can be checked without waiting for the schedule.
   keepalive:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       actions: write
