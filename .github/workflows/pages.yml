@@ -28,6 +28,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub disables a scheduled workflow after 60 days without a commit to the repository, and
+  # then the release snapshot stops refreshing with nobody noticing. Re-enabling the workflow
+  # through the API resets that clock, so each scheduled run keeps the schedule itself alive.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the schedule from being disabled for inactivity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pages.yml/enable"
+
   deploy:
     runs-on: ubuntu-latest
     environment:
